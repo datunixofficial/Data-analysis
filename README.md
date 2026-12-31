@@ -201,7 +201,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='from'||t.id==='to'){if($('from').value&&$('to').value&&$('from').value>$('to').value){t.value='';ask('“From” date must be on or before “To” date.');}render();}
  if(t.id==='file'&&t.files[0])t.files[0].text().then(text=>{let data=JSON.parse(text);if(data.live)data=fromOld(data);check(data);
    ask('Restore this backup? It replaces all records in this browser.',()=>{S={orders:data.orders,customers:data.customers,visits:data.visits,products:data.products};locked=false;saveMsg='';});})
-  .catch(()=>ask('That file is not a valid DATUNIX backup. Nothing was changed.')).finally(()=>t.value='');
+  .catch(()=>ask('That file is not a valid DATUNIX backup. Nothing was changed.')).finally(()=>t.value='');{add remove all button remove which remove all the data}
 });
 render();
 </script>
