@@ -1,5 +1,5 @@
 # Data-analysis-
-<!doctype html>
+ <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -21,6 +21,7 @@ main{flex:1;min-width:0;padding:24px}
 button,input,select{font:inherit}
 button{cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:9px;padding:7px 13px}
 button.alt{background:transparent;color:var(--ink);border-color:var(--beige)}
+.danger{background:var(--red);border-color:var(--red)}
 :focus-visible{outline:3px solid var(--leaf)}
 input,select{width:100%;padding:8px;border:1px solid var(--beige);border-radius:9px;background:var(--card);color:var(--ink)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
@@ -130,6 +131,7 @@ function render(){
  if(page===4)h=chartBox('cProd','Units sold')+card('Product performance',productTable())+card('Product catalogue',`<p><button data-add="products">Add product</button></p>`+table(['Name','Price','Actions'],db().products.map(p=>[esc(p.name),money(p.price),actions('products',p)]),'No products. Add one before creating orders.'));
  if(page===5)h=chartBox('cSales','Monthly revenue')+card('Monthly revenue and growth',table(['Month','Orders','Revenue','Growth on previous month'],monthly().map(m=>[m.k,m.n,money(m.rev),m.g]),'No orders in this period.'))+`<div class="grid">${statusCards()}${card('Product performance',productTable())}</div>`+card('Transaction history',orderTable(o)+'<p><button data-csv>Export CSV</button></p>');
  if(page===6)h=card('Backup and restore',`<p class="mute">Data stays in this browser. A backup holds all your records.</p><div class="row"><button data-backup>Download JSON backup</button><button class="alt" data-csv>Export orders CSV</button></div><p><label>Restore from JSON backup<input type="file" id="file" accept=".json,application/json"></label></p>`);
+ if(page===6)h+=card('Delete all data',`<p class="mute">Removes every order, customer, visit and added product from this browser. This cannot be undone, so download a backup first.</p><button class="danger" data-wipe>Delete all data</button>`);
  $('view').innerHTML=h;
  const m=monthly();draw('cSales','line',m.map(x=>x.k),m.map(x=>x.rev),'Revenue (₹)');
  draw('cSrc','doughnut',SRC,SRC.map(srcVisits),'Visits');
@@ -195,13 +197,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if('close' in a)$('dlg').close();
  else if('csv' in a)csv();
  else if('backup' in a)download('datunix-backup-'+iso(new Date())+'.json',JSON.stringify(S,null,2),'application/json');
+ else if('wipe' in a)ask('Delete ALL data? Every order, customer, visit and added product will be permanently removed.',()=>{S=blank();locked=false;saveMsg='';$('from').value=$('to').value='';try{localStorage.removeItem('datunix_v1');}catch(e){}});
  else if(b.id==='clear'){$('from').value=$('to').value='';render();}
 });
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='from'||t.id==='to'){if($('from').value&&$('to').value&&$('from').value>$('to').value){t.value='';ask('“From” date must be on or before “To” date.');}render();}
  if(t.id==='file'&&t.files[0])t.files[0].text().then(text=>{let data=JSON.parse(text);if(data.live)data=fromOld(data);check(data);
    ask('Restore this backup? It replaces all records in this browser.',()=>{S={orders:data.orders,customers:data.customers,visits:data.visits,products:data.products};locked=false;saveMsg='';});})
-  .catch(()=>ask('That file is not a valid DATUNIX backup. Nothing was changed.')).finally(()=>t.value='');{add remove all button remove which remove all the data}
+  .catch(()=>ask('That file is not a valid DATUNIX backup. Nothing was changed.')).finally(()=>t.value='');
 });
 render();
 </script>
